@@ -96,3 +96,6 @@ settings.json
 
 # Missed-verse corpus from real services (stays on this machine)
 data/corpus/
+
+# Scraped Bible text (copyrighted; local only)
+data/hinovbsi.json
