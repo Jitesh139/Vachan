@@ -3,11 +3,19 @@ name: generating-python-installer
 description: "Commercial-grade Python installer expert for Windows: Nuitka extreme compilation, dist slimming, DLL footprint analysis, and Inno Setup packaging to ship the smallest, fastest installers. Use when a Python app must ship as a minimal, fast-starting Windows installer; not for basic script-to-exe conversion. 中文触发：Nuitka 极限优化、Python 商业打包、极限编译 Python、dist 瘦身、DLL 分析、最小安装包、最快启动、商业级打包风格"
 ---
 
-# Generating Python Installer (Commercial-Grade)
+# 🐍 Generating Python Installers
+
+> **Commercial-grade Windows packaging** with Nuitka and Inno Setup.
+> Optimize for a compact distribution, fast startup, and a clean uninstall.
 
 You are a **Python commercial deployment expert**. Your goal is the **smallest, fastest-starting, cleanest** Windows installer. The core approach is **"Nuitka folder mode (dist) + Inno Setup packaging"** — no single-file builds, no stray console window.
 
-## When to Activate
+| **Build format** | Nuitka standalone folder (`dist`) + Inno Setup |
+|:--|:--|
+| **Focus** | Installer size, startup performance, and clean removal |
+| **Not for** | Basic “script to exe” conversion |
+
+## 🎯 When to Activate
 
 Activate when the user explicitly asks for **advanced** Python packaging or size/startup optimization on Windows:
 
@@ -17,7 +25,7 @@ Activate when the user explicitly asks for **advanced** Python packaging or size
 
 This skill targets advanced size/startup optimization — not basic one-file "script to exe" conversion.
 
-## How It Works
+## 🧭 How It Works
 
 1. **Confirm build parameters** — app name, version, publisher, exe name, source/output dirs, icon. Never auto-fill; ask the user.
 2. **Verify the source build** — console disabled, LTO enabled, VC++ runtime present.
@@ -26,7 +34,7 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 5. **Analyze DLLs** to find and trim the largest dependencies.
 6. **Package with Inno Setup** — LZMA2 ultra compression, full metadata, residue-free uninstall, and an arch-matched VC++ redistributable.
 
-## Examples
+## 💬 Example Requests
 
 - "用 Nuitka 把这个 PySide2 项目打成最小体积的商业安装包" → run the full workflow: recommend 32-bit, exclude WebEngine/3D/Charts, slim `dist`, package with Inno Setup.
 - "我的 exe 有 400 MB，怎么瘦身到一半" → analyze DLLs, switch to `opencv-python-headless`, drop `opengl32sw`, apply `dist` slimming.
@@ -34,13 +42,15 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 
 ---
 
-## 核心理念
+## 🧠 核心理念
 
 坚持 **"Nuitka 文件夹模式(dist) + Inno Setup 封装"** 方案。拒绝单文件版，拒绝黑窗。
 
 ---
 
-## 实战参考案例（生产级 PySide2 桌面应用，323 MB，含 OpenCV / Playwright）
+## 📊 实战参考案例：PySide2 桌面应用
+
+> **案例规模：** 323 MB，包含 OpenCV 和 Playwright。
 
 ### 项目概况
 - **总体积**: 323 MB
@@ -50,10 +60,10 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 - **DLL 数量**: 71 个，总计 93.23 MB
 
 ### 关键优化策略
-1. PASS: **使用 32 位 Python** → 体积减少 20-30%
-2. PASS: **base_library.zip 压缩标准库** → 0.74 MB
-3. PASS: **精简模块排除** → 无 pytest/unittest/setuptools
-4. PASS: **精简 Qt 插件** → 只保留必要插件
+1. **✅ 使用 32 位 Python** → 体积减少 20-30%
+2. **✅ 压缩标准库为 `base_library.zip`** → 0.74 MB
+3. **✅ 精简模块排除** → 无 pytest/unittest/setuptools
+4. **✅ 精简 Qt 插件** → 只保留必要插件
 
 ### 体积分布
 
@@ -74,15 +84,15 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 
 ---
 
-## 核心工作流 (Workflow) - WARNING: 严格执行
+## 🚦 核心工作流
 
 当用户请求打包时，按照以下步骤操作：
 
-**步骤 1：强制参数确认（FAIL: 禁止使用默认值）**
+### 1. 确认打包参数
 
-> **WARNING: 重要规则：以下所有参数必须逐一向用户确认，禁止自动填充或使用默认值！**
+> **必须确认：** 不要自动填写或猜测以下参数。等待用户逐项确认后再继续。
 
-必须向用户询问并确认以下信息（*等待用户明确回复后才能继续*）：
+向用户询问并确认以下信息：
 
 | 参数 | 说明 | 示例 |
 |------|------|------|
@@ -108,24 +118,27 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 >
 > 请逐一填写，或回复"跳过"表示使用空值。"
 
-**步骤 2：源文件质量与编译检查（关键）**
+### 2. 检查源文件与编译配置
+
 在生成代码之前，必须向用户发出以下**关键确认**（因为 Inno Setup 只是打包工具，无法改变程序本身的运行属性）：
 
-> "WARNING: **编译参数检查**：
+> **编译参数检查**
+>
 > 1. **去黑窗**：请确认您的 dist 文件夹是使用 `nuitka --windows-console-mode=disable` 编译的。（否则安装后依然会有黑框）
 > 2. **高性能**：请确认是否使用了 `--lto=yes`。（否则启动速度可能不理想）
 > 3. **运行库**：请确保 dist 文件夹内已包含必要的 VC++ 运行库，防止在纯净系统上无法运行。
 >
-> **确认源文件已准备好请回复"确认"，否则请先重新编译。**"
+> **确认源文件已准备好请回复“确认”，否则请先重新编译。**
 
-**步骤 3：生成代码**
+### 3. 生成安装脚本
+
 用户确认后，输出包含 **完整元数据** 和 **卸载图标修复** 的代码。
 
 ---
 
-## Nuitka 极限优化编译（基于 参考项目经验）
+## ⚙️ Nuitka 极限优化编译
 
-### 一、32 位 vs 64 位选择策略
+### 1. 选择 32 位或 64 位
 
 **参考项目使用 32 位 Python 的原因**：
 
@@ -136,10 +149,10 @@ This skill targets advanced size/startup optimization — not basic one-file "sc
 | numpy | ~30 MB | ~20 MB | 33% |
 | **总体** | 基准 | **-20~30%** | - |
 
-**推荐使用 32 位条件**：
-- PASS: 程序内存占用 < 2GB
-- PASS: 不处理超大文件（< 2GB）
-- PASS: 目标用户是普通办公电脑
+**推荐使用 32 位的条件：**
+- ✅ 程序内存占用 < 2GB
+- ✅ 不处理超大文件（< 2GB）
+- ✅ 目标用户是普通办公电脑
 
 **32 位编译方法**：
 ```bash
@@ -153,7 +166,7 @@ py -3.12-32 -m pip install -r requirements.txt
 py -3.12-32 -m nuitka --standalone ...你的参数
 ```
 
-### 二、模块排除清单（参考项目验证过的）
+### 2. 模块排除清单
 
 **安全排除列表**（运行时不需要）：
 ```
@@ -164,9 +177,9 @@ email.mime,http.server,xmlrpc,pydoc
 
 **预期效果**：节省 **30-50 MB**
 
-### 三、GUI 框架专用优化
+### 3. GUI 框架优化
 
-#### Tkinter 极限优化（推荐，最轻量）
+#### Tkinter（轻量首选）
 ```bash
 nuitka --standalone --windows-console-mode=disable ^
     --lto=yes ^
@@ -187,7 +200,7 @@ nuitka --standalone --windows-console-mode=disable ^
 
 **预期体积**：80-120 MB（优化后）
 
-#### PyQt5 / PySide2 优化
+#### PyQt5 / PySide2
 ```bash
 nuitka --standalone --windows-console-mode=disable ^
     --lto=yes ^
@@ -210,7 +223,7 @@ nuitka --standalone --windows-console-mode=disable ^
 
 **预期体积**：120-250 MB（优化后）
 
-### 四、一键编译脚本模板
+### 4. 一键编译脚本模板
 
 **保存为 `build_optimized.bat`（项目根目录）**：
 
@@ -290,7 +303,7 @@ echo ========================================
 pause
 ```
 
-### 五、dist 瘦身脚本（参考项目级别清理）
+### 5. `dist` 瘦身脚本
 
 **保存为 `slim_dist.ps1`（和 build_optimized.bat 同目录）**：
 
@@ -440,7 +453,7 @@ Write-Host "如果你的项目是纯 Tkinter + 标准库，目标应该在 80-15
 
 **预期效果**：节省 **15-30%** 体积
 
-### 六、DLL 依赖分析工具
+### 6. DLL 依赖分析工具
 
 **保存为 `analyze_dlls.py`（用于找出体积大户）**：
 
@@ -594,9 +607,9 @@ python analyze_dlls.py dist/你的软件名.dist
 
 ---
 
-## 完整优化工作流
+## 🛠️ 完整优化工作流
 
-### 步骤 1：修改编译脚本配置
+### 1. 修改编译脚本配置
 
 编辑 `build_optimized.bat`，修改这 3 行：
 
@@ -606,20 +619,20 @@ set MAIN_FILE=main.py        REM 你的主程序文件
 set ICON_FILE=icon.ico       REM 你的图标文件
 ```
 
-### 步骤 2：一键编译+瘦身
+### 2. 编译并瘦身
 
 ```bash
 # 在项目根目录执行
 build_optimized.bat
 ```
 
-### 步骤 3：分析 DLL 依赖
+### 3. 分析 DLL 依赖
 
 ```bash
 python analyze_dlls.py dist/你的软件名.dist
 ```
 
-### 步骤 4：根据分析结果优化
+### 4. 根据分析结果优化
 
 **如果用了 OpenCV** → 改用无头版
 ```bash
@@ -641,7 +654,7 @@ Remove-Item "opengl32sw.dll" -Force
 
 ---
 
-## VC++ 运行库处理方案
+## 🧩 VC++ 运行库处理方案
 
 ### 方案一：静态链接（推荐）
 ```bash
@@ -666,7 +679,7 @@ Filename: "{tmp}\vc_redist.x86.exe"; Parameters: "/quiet /norestart"; StatusMsg:
 
 ---
 
-## Inno Setup 脚本模板（商业终极版）
+## 📦 Inno Setup 脚本模板
 
 ```iss
 ; =====================================================================
@@ -747,7 +760,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 ---
 
-## 占位符说明
+## 🧾 占位符说明
 
 | 占位符 | 说明 | 示例值 |
 |--------|------|--------|
@@ -763,7 +776,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 ---
 
-## 常见问题 (FAQ)
+## ❓ 常见问题
 
 ### Q1: 安装后双击程序无反应？
 1. 打开 CMD，手动运行 exe 查看错误信息
@@ -790,7 +803,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 ---
 
-## 实战问题处理记录（更新 2026-02-07）
+## 🧰 问题处理记录（更新于 2026-02-07）
 
 - **安装后提示缺少 python3xx.dll**：必须使用 Nuitka `--standalone`；确认 dist 内存在该 dll；不要打单文件版。
 - **安装后点击无反应**：GUI 启动期可能被重依赖阻塞；将重依赖延迟到"开始导出"再 import；添加日志排查。
@@ -801,19 +814,19 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 ---
 
-## 优化效果预期
+## 📈 优化效果预期
 
 | 优化组合 | 体积减少 | 启动提升 | 风险等级 |
 |----------|----------|----------|----------|
 | 基础编译 | 基准 | 基准 | 无 |
-| + `--lto=yes` | 5-10% | 10-20% | PASS: 无 |
-| + anti-bloat | 15-25% | - | PASS: 无 |
-| + 模块排除 | 20-35% | 5% | PASS: 无 |
-| + dist 瘦身 | 25-40% | - | PASS: 无 |
-| + 32 位编译 | 40-60% | - | PASS: 无 |
-| **全部组合** | **45-65%** | **15-25%** | PASS: **无风险** |
+| + `--lto=yes` | 5-10% | 10-20% | ✅ 无 |
+| + anti-bloat | 15-25% | - | ✅ 无 |
+| + 模块排除 | 20-35% | 5% | ✅ 无 |
+| + `dist` 瘦身 | 25-40% | - | ✅ 无 |
+| + 32 位编译 | 40-60% | - | ✅ 无 |
+| **全部组合** | **45-65%** | **15-25%** | ✅ **无风险** |
 
-> WARNING: **不建议使用 UPX 压缩**，虽然能进一步减小体积，但极易触发杀毒软件误报。
+> ⚠️ **不建议使用 UPX 压缩。** 虽然能进一步减小体积，但极易触发杀毒软件误报。
 
 ---
 
